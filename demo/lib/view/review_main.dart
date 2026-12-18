@@ -1,3 +1,4 @@
+import 'attraction_detail_page.dart';
 import '../main.dart';
 import 'package:provider/provider.dart';
 import 'package:TourEase/demo_data.dart';
@@ -30,6 +31,9 @@ class _ReviewMainPageState extends State<ReviewMainPage> {
   int _selectedIndex = 4;
   get profileImageUrl => null;
   Future<List<Map<String, dynamic>>>? attractionsFutureFuture;
+  String _search = '';
+  String? _category;
+  int? _rating;
 
   @override
   void initState() {
@@ -193,9 +197,8 @@ class _ReviewMainPageState extends State<ReviewMainPage> {
                       borderRadius: BorderRadius.circular(30.0),
                     ),
                   ),
-                  onSubmitted: (value) {
-                    //TODO: Implement search
-                  },
+                  onChanged: (value) =>
+                      setState(() => _search = value.trim().toLowerCase()),
                 ),
               ),
               const SizedBox(height: 10),
@@ -208,41 +211,30 @@ class _ReviewMainPageState extends State<ReviewMainPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   GestureDetector(
-                    onTap: () {
-                      // TODO: Implement navigation or action for Nature category
-                      Navigator.push(
-                        context,
-                        //Ni akan go ke review attraction
-                        MaterialPageRoute(
-                          builder: (context) => const ReviewAttractionPage(),
-                        ),
-                      );
-                    },
+                    onTap: () => setState(() {
+                      const category = 'Attractions';
+                      _category = _category == category ? null : category;
+                    }),
                     child: const ReviewCategoryButton(
                       icon: Icons.travel_explore,
                       label: 'Travel',
                     ),
                   ),
                   GestureDetector(
-                    onTap: () {
-                      // TODO: Implement navigation or action for Food category
-                      Navigator.push(
-                        context,
-                        //Ni akan go ke review attraction
-                        MaterialPageRoute(
-                          builder: (context) => const ReviewAttractionPage(),
-                        ),
-                      );
-                    },
+                    onTap: () => setState(() {
+                      const category = 'Food';
+                      _category = _category == category ? null : category;
+                    }),
                     child: const ReviewCategoryButton(
                       icon: Icons.restaurant,
                       label: 'Food',
                     ),
                   ),
                   GestureDetector(
-                    onTap: () {
-                      // TODO: Implement navigation or action for Shopping category
-                    },
+                    onTap: () => setState(() {
+                      const category = 'Culture';
+                      _category = _category == category ? null : category;
+                    }),
                     child: const ReviewCategoryButton(
                       icon: Icons.festival,
                       label: 'Culture',
@@ -256,14 +248,17 @@ class _ReviewMainPageState extends State<ReviewMainPage> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 4,
                 children: [
-                  RatingFilterButton(rating: '1 Star'),
-                  RatingFilterButton(rating: '2 Stars'),
-                  RatingFilterButton(rating: '3 Stars'),
-                  RatingFilterButton(rating: '4 Stars'),
-                  RatingFilterButton(rating: '5 Stars'),
+                  for (var rating = 1; rating <= 5; rating++)
+                    RatingFilterButton(
+                      rating: rating == 1 ? '1 Star' : '$rating Stars',
+                      selected: _rating == rating,
+                      onPressed: () => setState(() {
+                        _rating = _rating == rating ? null : rating;
+                      }),
+                    ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -282,7 +277,19 @@ class _ReviewMainPageState extends State<ReviewMainPage> {
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                     return const Center(child: Text('No data available'));
                   } else {
-                    final places = snapshot.data!;
+                    final places = snapshot.data!.where((place) {
+                      final rating = double.tryParse(
+                        place['average_rating'].toString(),
+                      );
+                      return (_rating == null || rating?.round() == _rating) &&
+                          (_category == null ||
+                              _category == place['category']) &&
+                          (place['name'] as String).toLowerCase().contains(
+                            _search,
+                          );
+                    }).toList();
+                    if (places.isEmpty)
+                      return const Text('No places match these filters.');
                     return Column(
                       children: places.map((place) {
                         return Column(
@@ -391,7 +398,14 @@ class ReviewCategoryButton extends StatelessWidget {
 class RatingFilterButton extends StatelessWidget {
   final String rating;
 
-  const RatingFilterButton({super.key, required this.rating});
+  final bool selected;
+  final VoidCallback onPressed;
+  const RatingFilterButton({
+    super.key,
+    required this.rating,
+    required this.selected,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -408,10 +422,13 @@ class RatingFilterButton extends StatelessWidget {
           ), // Rounded corners for better fit
         ),
       ),
-      onPressed: () {
-        // TODO: Filter reviews by rating
-      },
-      child: Text(rating),
+      onPressed: onPressed,
+      child: Text(
+        rating,
+        style: TextStyle(
+          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
     );
   }
 }
@@ -463,6 +480,11 @@ Future<List<Map<String, dynamic>>> getTopRatedPlacesFromDemo(
         'places_image': await demoImage(p.asset),
         'average_rating': p.rating,
         'places_id': p.id,
+        'category': switch (p.id) {
+          '1' => 'Culture',
+          '4' || '5' => 'Food',
+          _ => 'Attractions',
+        },
       },
     ),
   );
@@ -500,7 +522,13 @@ class FeaturedPlaceCard extends StatelessWidget {
             title: Text(placeName),
             subtitle: Text(reviewText),
             onTap: () {
-              // TODO: Navigate to the place details
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => AttractionDetailPage(
+                    attractionId: placeName == 'Coffee Haven' ? 4 : 5,
+                  ),
+                ),
+              );
             },
           ),
         ],

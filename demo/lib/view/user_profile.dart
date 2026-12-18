@@ -1,3 +1,4 @@
+import 'calendar_view.dart';
 import 'package:flutter/material.dart';
 
 import '../main.dart';
@@ -140,18 +141,22 @@ class UserProfilePage extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.castle, color: Colors.grey),
-                  title: const Text('Castle X'),
-                  onTap: () {
-                    // TODO: Navigate to event details
-                  },
+                  title: const Text('Heritage Music Festival'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CalendarViewPage(placeId: '1'),
+                    ),
+                  ),
                 ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.terrain, color: Colors.brown),
-                  title: const Text('Mountain Y'),
-                  onTap: () {
-                    // TODO: Navigate to event details
-                  },
+                  title: const Text('Malaysian Culinary Weekend'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CalendarViewPage(placeId: '2'),
+                    ),
+                  ),
                 ),
               ],
             ),

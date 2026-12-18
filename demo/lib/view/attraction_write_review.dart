@@ -72,7 +72,7 @@ class _AttractionWriteReviewPageState extends State<AttractionWriteReviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Petronas Twin Tower')),
+      appBar: AppBar(title: Text(demoPlace(widget.attractionId).name)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -102,7 +102,7 @@ class _AttractionWriteReviewPageState extends State<AttractionWriteReviewPage> {
                         ),
                         SizedBox(width: 10.0),
                         Text(
-                          'Hana',
+                          'Demo Traveler',
                           style: TextStyle(
                             fontSize: 18.0,
                             fontWeight: FontWeight.bold,
