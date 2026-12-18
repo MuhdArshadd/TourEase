@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the interactive TourEase smart heritage guide with sample data.">
+  <link rel="icon" href="/app/assets/assets/appIcon.jpeg">
+  <title>TourEase Live Demo</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #0b036c; background: #eeedf6; }
+    body { margin: 0; }
+    main { min-height: 100svh; display: grid; align-content: center; justify-items: center; box-sizing: border-box; padding: 12px; gap: 10px; }
+    h1, p { margin: 0; }
+    h1 { font-size: clamp(20px, 4vw, 26px); }
+    p { max-width: 420px; text-align: center; font-size: 13px; color: #4d4964; }
+    .phone { position: relative; width: 406px; height: 832px; transform-origin: top left; border-radius: 52px; background: #171722; box-shadow: 0 18px 65px #24204a38, inset 0 0 0 2px #454553; }
+    .camera { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 104px; height: 21px; border-radius: 18px; background: #161620; z-index: 1; pointer-events: none; }
+    iframe { position: absolute; inset: 8px; width: 390px; height: 816px; border: 0; border-radius: 44px; background: #fff; }
+    .gesture { position: absolute; bottom: 14px; left: 50%; width: 110px; height: 4px; border-radius: 4px; background: #161620; transform: translateX(-50%); pointer-events: none; }
+    html[data-embed] main { min-height: 0; padding: 0; }
+    html[data-embed] h1, html[data-embed] p { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>TourEase live demo</h1>
+    <p>Explore with sample data. Sign in as traveler@example.test or business@example.test with any nonempty demo password.</p>
+    <div id="device">
+      <div class="phone">
+        <iframe title="Interactive TourEase app" src="/app/"></iframe>
+        <span class="camera" aria-hidden="true"></span>
+        <span class="gesture" aria-hidden="true"></span>
+      </div>
+    </div>
+  </main>
+  <script>
+    const embed = new URLSearchParams(location.search).get('embed') === '1';
+    if (embed) document.documentElement.dataset.embed = '';
+    const device = document.getElementById('device');
+    function resize() {
+      const gutter = embed ? 0 : 24;
+      const height = embed ? innerHeight : Math.max(innerHeight - 116, 635);
+      const scale = Math.min(1, (innerWidth - gutter) / 406, height / 832);
+      device.style.width = 406 * scale + 'px';
+      device.style.height = 832 * scale + 'px';
+      device.firstElementChild.style.transform = 'scale(' + scale + ')';
+    }
+    addEventListener('resize', resize);
+    resize();
+  </script>
+</body>
+</html>
