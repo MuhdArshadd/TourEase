@@ -37,6 +37,27 @@
     const embed = new URLSearchParams(location.search).get('embed') === '1';
     if (embed) document.documentElement.dataset.embed = '';
     const device = document.getElementById('device');
+    const appFrame = device.querySelector('iframe');
+    let viewportRefreshTimer;
+
+    function refreshAppViewport() {
+      clearTimeout(viewportRefreshTimer);
+      // Device emulation can change pixel density without resizing the fixed
+      // iframe. Notify Flutter after the browser settles on the new pixel density.
+      viewportRefreshTimer = setTimeout(() => {
+        const app = appFrame.contentWindow;
+        (app.visualViewport || app).dispatchEvent(new Event('resize'));
+      }, 120);
+    }
+
+    function watchPixelDensity() {
+      const query = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+      query.addEventListener('change', () => {
+        watchPixelDensity();
+        refreshAppViewport();
+      }, { once: true });
+    }
+
     function resize() {
       const gutter = embed ? 0 : 24;
       const height = embed ? innerHeight : Math.max(innerHeight - 116, 635);
@@ -44,9 +65,11 @@
       device.style.width = 406 * scale + 'px';
       device.style.height = 832 * scale + 'px';
       device.firstElementChild.style.transform = 'scale(' + scale + ')';
+      refreshAppViewport();
     }
     addEventListener('resize', resize);
     resize();
+    watchPixelDensity();
   </script>
 </body>
 </html>
